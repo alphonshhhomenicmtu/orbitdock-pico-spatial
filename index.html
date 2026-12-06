@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OrbitDock Spatial — WebXR &amp; PICO 6-DoF Hardware Inspection Assistant</title>
+    <meta
+      name="description"
+      content="Spatial AI orbital mission and hardware inspection console built with WebXR, Three.js, PICO Emulator 6-DoF controls, AST-safe tolerance rules, and SHA-256 telemetry receipts."
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230ea5e9'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='28' fill='%2303111f'%3EOD%3C/text%3E%3C/svg%3E"
+    />
+    <script type="module" crossorigin src="./assets/index-YNT3-O49.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/three-BW7tnV5o.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-Da8b1tIq.css">
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <header class="topbar">
+        <div class="brand-group">
+          <div class="brand-emblem" aria-hidden="true">OD</div>
+          <div class="brand-text">
+            <h1>OrbitDock Spatial</h1>
+            <p class="brand-subtitle">WebXR + PICO 6-DoF Mission &amp; Hardware Inspection</p>
+          </div>
+        </div>
+
+        <div class="topbar-controls">
+          <label class="select-wrap" for="mission-select">
+            <span class="sr-only">Inspection Mission</span>
+            <select id="mission-select" aria-label="Select inspection mission"></select>
+          </label>
+          <span id="xr-status-pill" class="status-pill status-neutral">Probing WebXR...</span>
+          <button id="btn-enter-xr" class="btn btn-accent" type="button">Enter WebXR</button>
+          <button id="btn-export-top" class="btn btn-primary" type="button">Export SHA-256 JSON</button>
+        </div>
+      </header>
+
+      <main class="workspace-grid">
+        <section class="viewport-column" aria-label="3D Spatial Inspection Viewport">
+          <div class="viewport-card">
+            <div class="viewport-stage">
+              <div id="spatial-viewport" class="spatial-viewport"></div>
+
+              <div class="hud-overlay hud-top-left">
+                <div class="hud-chip">
+                  <span class="hud-label">6-DoF CAMERA POSE</span>
+                  <code id="hud-pose-readout" class="hud-mono">POS [3.35, 2.55, 3.65] m · QUAT [0.00, 0.00, 0.00, 1.00]</code>
+                </div>
+                <div id="hud-xr-banner" class="hud-subnote">
+                  Drag to orbit · Scroll to zoom · WASD/QE 6-DoF flight · Click hardware to inspect
+                </div>
+              </div>
+
+              <div class="hud-overlay hud-top-right" role="toolbar" aria-label="3D Scene Layers">
+                <button id="toggle-pointcloud" class="hud-btn active" type="button">Point Cloud</button>
+                <button id="toggle-thermal" class="hud-btn" type="button">Thermal Map</button>
+                <button id="toggle-clearance" class="hud-btn active" type="button">Clearance</button>
+                <button id="toggle-drop-anchor" class="hud-btn hud-btn-warn" type="button">Drop Anchor</button>
+                <button id="btn-reset-view" class="hud-btn" type="button">Reset View</button>
+              </div>
+
+              <div id="drop-mode-banner" class="drop-mode-banner hidden">
+                Anchor Placement Active — Click any 3D hull or hardware surface to pin a telemetry probe
+              </div>
+            </div>
+
+            <div class="viewport-footer">
+              <div class="footer-row">
+                <span class="footer-label">Viewpoints</span>
+                <div id="viewpoint-chips" class="chip-row"></div>
+              </div>
+
+              <div class="footer-row pico-input-row">
+                <div class="pico-mode-group">
+                  <span class="footer-label">PICO Input</span>
+                  <div class="segmented" role="group" aria-label="PICO spatial input mode">
+                    <button class="seg-btn active" data-input-mode="emulator_mouse" type="button">Emulator</button>
+                    <button class="seg-btn" data-input-mode="pico_controller" type="button">PICO Ray</button>
+                    <button class="seg-btn" data-input-mode="hand_pinch" type="button">Hand Pinch</button>
+                    <button class="seg-btn" data-input-mode="gaze_dwell" type="button">Gaze Dwell</button>
+                  </div>
+                  <button id="btn-sim-trigger" class="btn btn-sm btn-outline" type="button">
+                    Trigger Dwell Select
+                  </button>
+                </div>
+
+                <div class="dwell-telemetry">
+                  <span id="fsm-state-badge" class="fsm-badge">IDLE</span>
+                  <div class="dwell-bar-track" aria-label="Anti-misclick dwell progress">
+                    <div id="dwell-bar-fill" class="dwell-bar-fill"></div>
+                  </div>
+                  <span id="fsm-stats-text" class="fsm-meta">0 selected · 0 misclicks blocked</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="inspector-column" aria-label="Spatial AI Telemetry and Diagnostics">
+          <div id="kpi-strip" class="kpi-strip"></div>
+
+          <div class="panel-card">
+            <nav class="tab-bar" role="tablist" aria-label="Inspector sections">
+              <button class="tab-btn active" data-tab="inspector" role="tab" aria-selected="true" type="button">
+                Inspector &amp; Rules
+              </button>
+              <button class="tab-btn" data-tab="anchors" role="tab" aria-selected="false" type="button">
+                Spatial Anchors
+              </button>
+              <button class="tab-btn" data-tab="copilot" role="tab" aria-selected="false" type="button">
+                AI Copilot &amp; Export
+              </button>
+            </nav>
+
+            <div id="tab-inspector" class="tab-pane active"></div>
+            <div id="tab-anchors" class="tab-pane"></div>
+            <div id="tab-copilot" class="tab-pane"></div>
+          </div>
+        </aside>
+      </main>
+
+      <div id="toast-banner" class="toast-banner hidden" role="status" aria-live="polite"></div>
+    </div>
+
+  </body>
+</html>
