@@ -1,0 +1,33 @@
+{
+  "name": "orbitdock-pico-spatial",
+  "version": "1.0.0",
+  "description": "OrbitDock Spatial: WebXR & Three.js Spatial AI Mission and Hardware Inspection Assistant with PICO Emulator & 6-DoF Controller Support",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build --base=./",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "keywords": [
+    "webxr",
+    "threejs",
+    "spatial-computing",
+    "pico-emulator",
+    "spatial-ai",
+    "hardware-inspection",
+    "typescript"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "three": "^0.172.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.172.0",
+    "typescript": "^5.7.2",
+    "vite": "^6.1.0",
+    "vitest": "^2.1.9"
+  }
+}
